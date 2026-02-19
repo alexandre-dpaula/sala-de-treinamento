@@ -1,0 +1,2624 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap");
+
+:root {
+  --bg: #0b0c10;
+  --panel: #15161c;
+  --panel-2: #11131a;
+  --panel-3: #0f1116;
+  --surface: var(--panel);
+  --surface-2: var(--panel-2);
+  --surface-3: var(--panel-3);
+  --border: rgba(89, 81, 93, 0.313);
+  --text: #f3effd;
+  --muted: #b2a9c9;
+  --accent: #cbb7ff6b;
+  --accent-2: #a18cff1e;
+  --accent-glow: rgba(203, 183, 255, 0.32);
+  --accent-soft: rgba(203, 183, 255, 0.16);
+  --accent-strong: rgba(203, 183, 255, 0.044);
+  --blue: #2E7CF6;
+  --blue-soft: rgba(46, 123, 246, 0.02);
+  --danger: #ff5f5f;
+  --shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Manrope", system-ui, sans-serif;
+  background: radial-gradient(900px 600px at 12% -20%, rgba(203, 183, 255, 0.12), transparent 60%),
+    radial-gradient(800px 600px at 85% 0%, rgba(96, 84, 140, 0.12), transparent 62%),
+    linear-gradient(180deg, #0b0c10 0%, #090a0e 100%);
+  color: var(--text);
+  min-height: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.nav-open {
+  overflow: hidden;
+}
+
+body.force-mobile .sidebar {
+  position: fixed;
+  width: 100%;
+  max-width: 300px;
+  height: 100vh;
+  border-right: 1px solid var(--border);
+  border-bottom: 0;
+  padding: 18px;
+  transform: translateX(-110%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+  z-index: 30;
+}
+
+body.force-mobile .main {
+  margin-left: 0;
+  width: 100%;
+  padding: 18px 16px calc(48px + env(safe-area-inset-bottom));
+}
+
+body.force-mobile .topbar {
+  flex-wrap: wrap;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  background: rgba(10, 12, 16, 0.78);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 0 0 18px 18px;
+  padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+  margin: -18px -16px 12px;
+}
+
+body.force-mobile .top-actions {
+  justify-content: flex-end;
+}
+
+body.force-mobile .toolbar {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+body.force-mobile .title-main {
+  font-size: 24px;
+}
+
+body.force-mobile .title-sub {
+  font-size: 12px;
+}
+
+body.force-mobile .saldo-card {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+body.force-mobile .kpis {
+  grid-template-columns: repeat(2, minmax(160px, 1fr));
+}
+
+body.force-mobile .chart-card {
+  min-height: 240px;
+}
+
+body.force-mobile .chart-wrap {
+  height: 200px;
+}
+
+body.force-mobile .chart-wide .chart-wrap {
+  height: 230px;
+}
+
+body.force-mobile .table-header {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+body.force-mobile .table-controls {
+  width: 100%;
+}
+
+body.force-mobile .table-controls .input,
+body.force-mobile .table-controls .search-big {
+  min-width: 0;
+  width: 100%;
+}
+
+body.force-mobile .sidebar-search input {
+  padding: 12px 12px;
+}
+
+body.force-mobile .nav {
+  gap: 10px;
+}
+
+body.force-mobile .nav-item {
+  white-space: normal;
+  padding: 12px 12px;
+}
+
+body.force-mobile .nav-toggle {
+  display: grid;
+}
+
+body.force-mobile.nav-open .sidebar {
+  transform: translateX(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+body.force-mobile.nav-open .nav-overlay {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+body.force-compact .sidebar {
+  max-width: 84vw;
+  border-radius: 0 18px 18px 0;
+}
+
+body.force-compact .main {
+  padding: 16px 12px calc(40px + env(safe-area-inset-bottom));
+}
+
+body.force-compact .breadcrumbs {
+  display: none;
+}
+
+body.force-compact .title-main {
+  font-size: 22px;
+}
+
+body.force-compact .kpis {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+body.force-compact .kpis .kpi {
+  grid-column: span 3;
+}
+
+body.force-compact .kpi.m-span-3 {
+  grid-column: span 2;
+}
+
+body.force-compact .kpi.m-span-full {
+  grid-column: 1 / -1;
+}
+
+body.force-compact .kpi-spacer {
+  display: block;
+  grid-column: span 3;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+body.force-compact .kpi-value {
+  font-size: 22px;
+}
+
+body.force-compact .saldo-card .kpi-value {
+  font-size: 28px;
+}
+
+body.force-compact .top-actions {
+  gap: 6px;
+}
+
+body.force-compact .icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 14px;
+}
+
+body.force-compact .sidebar-search {
+  margin: 12px 0 14px;
+}
+
+body.force-compact .section-title {
+  font-size: 10px;
+}
+
+body.force-compact .nav-item::before {
+  display: none;
+}
+
+body.force-compact .nav-icon {
+  width: 26px;
+  height: 26px;
+}
+
+body.force-compact .topbar {
+  padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
+  margin: -16px -12px 10px;
+  border-radius: 0 0 16px 16px;
+}
+
+body.force-compact .table-wrap {
+  border-radius: 12px;
+}
+
+body.force-compact .table-footer {
+  align-items: flex-start;
+}
+
+body.force-compact .pagination {
+  width: 100%;
+  justify-content: space-between;
+}
+
+body.force-compact .page-info {
+  width: 100%;
+}
+
+body.force-compact .page-btn {
+  flex: 1 1 auto;
+}
+
+body.force-compact .page-size {
+  margin-left: auto;
+}
+
+body.force-compact thead th,
+body.force-compact td {
+  padding: 10px 12px;
+}
+
+.app {
+  display: flex;
+  min-height: 100vh;
+  position: relative;
+}
+
+.screen[hidden] {
+  display: none;
+}
+
+.sidebar {
+  width: 260px;
+  background: linear-gradient(180deg, rgba(20, 22, 28, 0.92) 0%, rgba(12, 14, 18, 0.95) 100%);
+  border-right: 1px solid var(--border);
+  padding: 22px 18px;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  backdrop-filter: blur(18px);
+  box-shadow: 18px 0 40px rgba(0, 0, 0, 0.35);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.brand-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent), #60228445);
+  box-shadow: 0 0 24px rgba(203, 183, 255, 0.35);
+}
+
+.brand-title {
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  font-size: 16px;
+}
+
+.brand-sub {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.sidebar-search {
+  margin: 16px 0 18px;
+}
+
+.sidebar-search input {
+  width: 100%;
+  background: rgba(18, 20, 26, 0.9);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 11px 12px;
+  border-radius: 14px;
+  outline: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+}
+
+.sidebar-search input::placeholder {
+  color: #6f7886;
+}
+
+.section-title {
+  margin: 14px 6px 8px;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  color: var(--muted);
+  text-decoration: none;
+  transition: 0.2s ease;
+  background: rgba(255, 255, 255, 0.015);
+  border: 1px solid transparent;
+}
+
+.nav-item::before {
+  display: none;
+}
+
+.nav-item:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+.nav-item.active {
+  background: var(--accent-soft);
+  color: var(--text);
+  border-color: rgba(203, 183, 255, 0.35);
+  box-shadow: inset 0 0 0 1px rgba(203, 183, 255, 0.3), 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+.nav-item.active::before {
+  display: none;
+}
+
+.nav-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: var(--muted);
+}
+
+.nav-item.active .nav-icon {
+  color: var(--accent);
+  background: rgba(203, 183, 255, 0.2);
+  border-color: rgba(203, 183, 255, 0.4);
+  box-shadow: 0 0 12px rgba(203, 183, 255, 0.35);
+}
+
+.nav-icon svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+}
+
+.main {
+  margin-left: 260px;
+  padding: 24px 32px calc(64px + env(safe-area-inset-bottom));
+  width: calc(100% - 260px);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.top-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.breadcrumbs {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.breadcrumbs span {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.top-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: rgba(18, 20, 26, 0.92);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: 0.2s ease;
+  position: relative;
+}
+
+.icon-btn:hover {
+  color: var(--text);
+  border-color: rgba(203, 183, 255, 0.138);
+  box-shadow: 0 0 16px rgba(203, 183, 255, 0.18);
+}
+
+.nav-toggle {
+  display: none;
+}
+
+.nav-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 6, 10, 0.65);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.2s ease;
+  z-index: 20;
+}
+
+.notify-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #071007;
+  font-size: 11px;
+  font-weight: 700;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 10px rgba(203, 183, 255, 0.5);
+}
+
+.notify-badge.show {
+  display: flex;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(18, 20, 26, 0.92);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.back-btn:hover {
+  border-color: rgba(203, 183, 255, 0.2);
+  box-shadow: 0 0 12px rgba(203, 183, 255, 0.12);
+}
+
+.back-btn svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+}
+
+.title-main {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.title-sub {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 6px;
+}
+
+.filters {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.filter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+select,
+input[type="date"],
+.input {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 10px 12px;
+  border-radius: 10px;
+  min-width: 160px;
+  outline: none;
+  font-family: "Manrope", system-ui, sans-serif;
+}
+
+.btn {
+  background: var(--accent);
+  color: #09100c;
+  border: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.btn:hover {
+  filter: brightness(0.95);
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(180px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.card {
+  background: linear-gradient(180deg, rgba(21, 23, 29, 0.98) 0%, rgba(16, 18, 23, 0.98) 100%);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 140% at 10% 0%, rgba(203, 183, 255, 0.06), transparent 90%);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+  pointer-events: none;
+}
+
+.card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.kpi-label {
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 10px;
+}
+
+.kpi-value {
+  font-size: 28px;
+  font-weight: 700;
+  font-family: "Space Grotesk", sans-serif;
+  color: rgba(243, 239, 253, 0.88);
+}
+
+.kpi-value.positive {
+  color: rgba(243, 239, 253, 0.88);
+}
+
+.kpi-sub {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.kpi-highlight {
+  border-color: rgba(203, 183, 255, 0.35);
+  box-shadow: 0 18px 30px rgba(0, 0, 0, 0.4), 0 0 22px rgba(203, 183, 255, 0.16);
+}
+
+.saldo-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 22px;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, rgba(203, 183, 255, 0.2), rgba(23, 245, 165, 0.08) 45%, rgba(16, 19, 25, 0.95) 100%);
+  border: 1px solid rgba(203, 183, 255, 0.4);
+}
+
+.saldo-card .kpi-label {
+  margin-bottom: 6px;
+}
+
+.saldo-card .kpi-value {
+  font-size: 34px;
+}
+
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.chart-wide {
+  grid-column: 1 / -1;
+}
+
+.chart-card {
+  min-height: 260px;
+}
+
+.card-title {
+  font-weight: 600;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-title span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.chart-wrap {
+  position: relative;
+  height: 220px;
+}
+
+.chart-wide .chart-wrap {
+  height: 260px;
+}
+
+.empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.2s ease;
+}
+
+.empty.show {
+  opacity: 1;
+}
+
+.table-section {
+  margin-top: 12px;
+}
+
+.table-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(16, 18, 24, 0.92);
+}
+
+.table-controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.table-controls .input {
+  min-width: 200px;
+}
+
+.table-controls .search-big {
+  min-width: 320px;
+  flex: 1 1 320px;
+}
+
+.table-wrap {
+  position: relative;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead th {
+  background: rgba(16, 18, 24, 0.95);
+}
+
+th,
+  td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+th {
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+}
+
+tr:hover td {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.table-empty {
+  display: none;
+  padding: 18px;
+  color: var(--muted);
+}
+
+.table-empty.show {
+  display: block;
+}
+
+.kpi-spacer {
+  display: none;
+}
+
+.table-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  background: rgba(16, 18, 24, 0.92);
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.page-info {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.page-btn {
+  background: rgba(18, 20, 26, 0.92);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 8px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: 0.2s ease;
+}
+
+.page-btn:hover {
+  border-color: rgba(203, 183, 255, 0.2);
+  box-shadow: 0 0 12px rgba(203, 183, 255, 0.12);
+}
+
+.page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.page-size {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.page-size .input {
+  min-width: 90px;
+}
+
+.load-error {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 95, 95, 0.12);
+  border: 1px solid rgba(255, 95, 95, 0.35);
+  color: #ffb3b3;
+  font-size: 12px;
+  display: none;
+}
+
+.load-error.show {
+  display: block;
+}
+
+@media (max-width: 1200px) {
+  .kpis {
+    grid-template-columns: repeat(2, minmax(180px, 1fr));
+  }
+  .analytics-grid {
+    grid-template-columns: 1fr;
+  }
+  .chart-wide {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 900px), (max-device-width: 900px) {
+  .sidebar {
+    position: fixed;
+    width: 100%;
+    max-width: 300px;
+    height: 100vh;
+    border-right: 1px solid var(--border);
+    border-bottom: 0;
+    padding: 18px;
+    transform: translateX(-110%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+    z-index: 30;
+  }
+  .main {
+    margin-left: 0;
+    width: 100%;
+    padding: 18px 16px calc(48px + env(safe-area-inset-bottom));
+  }
+  .topbar {
+    flex-wrap: wrap;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    background: rgba(10, 12, 16, 0.78);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    border-radius: 0 0 18px 18px;
+    padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+    margin: -18px -16px 12px;
+  }
+  .top-actions {
+    justify-content: flex-end;
+  }
+  .toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .title-main {
+    font-size: 24px;
+  }
+  .title-sub {
+    font-size: 12px;
+  }
+  .saldo-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .kpis {
+    grid-template-columns: repeat(2, minmax(160px, 1fr));
+  }
+  .chart-card {
+    min-height: 240px;
+  }
+  .chart-wrap {
+    height: 200px;
+  }
+  .chart-wide .chart-wrap {
+    height: 230px;
+  }
+  .table-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .table-controls {
+    width: 100%;
+  }
+  .table-controls .input,
+  .table-controls .search-big {
+    min-width: 0;
+    width: 100%;
+  }
+  .sidebar-search input {
+    padding: 12px 12px;
+  }
+  .nav {
+    gap: 10px;
+  }
+  .nav-item {
+    white-space: normal;
+    padding: 12px 12px;
+  }
+  .nav-toggle {
+    display: grid;
+  }
+  body.nav-open .sidebar {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  body.nav-open .nav-overlay {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+@media (max-width: 600px), (max-device-width: 600px) {
+  .sidebar {
+    max-width: 84vw;
+    border-radius: 0 18px 18px 0;
+  }
+  .main {
+    padding: 16px 12px calc(40px + env(safe-area-inset-bottom));
+  }
+  .breadcrumbs {
+    display: none;
+  }
+  .title-main {
+    font-size: 22px;
+  }
+  .kpis {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .kpis .kpi {
+    grid-column: span 3;
+  }
+  .kpi.m-span-3 {
+    grid-column: span 2;
+  }
+  .kpi.m-span-full {
+    grid-column: 1 / -1;
+  }
+  .kpi-spacer {
+    display: block;
+    grid-column: span 3;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .m-order-0 { order: 0; }
+  .m-order-1 { order: 1; }
+  .m-order-2 { order: 2; }
+  .m-order-3 { order: 3; }
+  .m-order-4 { order: 4; }
+  .m-order-5 { order: 5; }
+  .m-order-6 { order: 6; }
+  .m-order-7 { order: 7; }
+  .m-order-8 { order: 8; }
+  .m-order-9 { order: 9; }
+  .kpi-value {
+    font-size: 22px;
+  }
+  .saldo-card .kpi-value {
+    font-size: 28px;
+  }
+  .top-actions {
+    gap: 6px;
+  }
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 14px;
+  }
+  .sidebar-search {
+    margin: 12px 0 14px;
+  }
+  .section-title {
+    font-size: 10px;
+  }
+  .nav-item::before {
+    display: none;
+  }
+  .nav-icon {
+    width: 26px;
+    height: 26px;
+  }
+  .topbar {
+    padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
+    margin: -16px -12px 10px;
+    border-radius: 0 0 16px 16px;
+  }
+  .table-wrap {
+    border-radius: 12px;
+  }
+  .table-footer {
+    align-items: flex-start;
+  }
+  .pagination {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .page-info {
+    width: 100%;
+  }
+  .page-btn {
+    flex: 1 1 auto;
+  }
+  .page-size {
+    margin-left: auto;
+  }
+  thead th,
+  td {
+    padding: 10px 12px;
+  }
+}
+</style>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark"></div>
+          <div class="brand-text">
+            <div class="brand-title">Eventos</div>
+            <div class="brand-sub">Analytics</div>
+          </div>
+        </div>
+        <div class="sidebar-search">
+          <input type="text" placeholder="Search..." />
+        </div>
+        <div class="section-title">Dashboards</div>
+        <nav class="nav">
+          <a class="nav-item active" href="#" data-screen="overview">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+            </span>
+            Overview
+          </a>
+          <a class="nav-item" href="#" data-screen="eventos">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M4 6h16v14H4z" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M8 3v6M16 3v6M4 10h16" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+            </span>
+            Eventos
+          </a>
+          <a class="nav-item" href="#" data-screen="pagamentos">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="6" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M3 10h18" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+            </span>
+            Pagamentos
+          </a>
+        </nav>
+      </aside>
+      <div class="nav-overlay" id="navOverlay"></div>
+
+      <main class="main">
+        <div class="load-error" id="loadError"></div>
+        <section class="screen" data-screen="overview">
+        <header class="topbar">
+          <div class="top-left">
+            <button class="icon-btn nav-toggle" id="navToggle" title="Menu">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </button>
+            <div class="breadcrumbs">Dashboards / <span>Overview</span></div>
+          </div>
+          <div class="top-actions">
+            <button class="icon-btn" title="Tema">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M12 3a9 9 0 1 0 9 9c0-.4-.03-.8-.1-1.2A7 7 0 0 1 12 3Z" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+            </button>
+            <button class="icon-btn" title="Atualizar" id="refreshBtn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M20 12a8 8 0 1 1-2.3-5.6" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M20 5v4h-4" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+            </button>
+            <button class="icon-btn" title="Alertas">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6Z" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M10 19a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+              <span class="notify-badge" id="notifyBadge"></span>
+            </button>
+          </div>
+        </header>
+
+        <section class="toolbar">
+          <div class="title">
+            <div class="title-main">Overview</div>
+            <div class="title-sub">Painel de leads - Presencial 14/3</div>
+          </div>
+        </section>
+
+        <section class="card saldo-card kpi kpi-highlight" data-kpi="saldo" data-format="currency">
+          <div>
+            <div class="kpi-label">Saldo</div>
+            <div class="kpi-value">&mdash;</div>
+            <div class="kpi-sub">Valor total (leads confirmados)</div>
+          </div>
+        </section>
+
+        <section class="kpis">
+          <div class="card kpi m-order-2" data-kpi="totalLeads" data-format="number">
+            <div class="kpi-label">Total de Leads</div>
+            <div class="kpi-value">&mdash;</div>
+          </div>
+          <div class="card kpi kpi-highlight m-order-0" data-kpi="confirmado" data-format="number">
+            <div class="kpi-label">Lead Confirmado</div>
+            <div class="kpi-value">&mdash;</div>
+          </div>
+          <div class="card kpi m-order-3" data-kpi="analisando" data-format="number">
+            <div class="kpi-label">Analisando</div>
+            <div class="kpi-value">&mdash;</div>
+          </div>
+          <div class="card kpi m-span-3 m-order-6" data-kpi="naoAtendeu" data-format="number">
+            <div class="kpi-label">Não Atendeu</div>
+            <div class="kpi-value">&mdash;</div>
+          </div>
+          <div class="card kpi m-span-full m-order-7" data-kpi="naoVai" data-format="number">
+            <div class="kpi-label">Não Vai no Evento</div>
+            <div class="kpi-value">&mdash;</div>
+          </div>
+          <div class="card kpi m-span-3 m-order-4" data-kpi="ligouSim" data-format="number">
+            <div class="kpi-label">Ligou (Sim)</div>
+            <div class="kpi-value">&mdash;</div>
+          </div>
+          <div class="card kpi m-span-3 m-order-5" data-kpi="ligouNao" data-format="number">
+            <div class="kpi-label">Não Ligou</div>
+            <div class="kpi-value">&mdash;</div>
+          </div>
+          <div class="card kpi m-order-1" data-kpi="convidados" data-format="number">
+            <div class="kpi-label">Convidados</div>
+            <div class="kpi-value">&mdash;</div>
+          </div>
+        </section>
+
+        <section class="analytics-grid">
+          <div class="card chart-card chart-wide">
+            <div class="card-title">Distribuição por Status <span>Leads</span></div>
+            <div class="chart-wrap">
+              <canvas id="chartStatus"></canvas>
+              <div class="empty" data-empty-for="chartStatus">Sem dados</div>
+            </div>
+          </div>
+          <div class="card chart-card">
+            <div class="card-title">Leads por Responsável</div>
+            <div class="chart-wrap">
+              <canvas id="chartResponsavel"></canvas>
+              <div class="empty" data-empty-for="chartResponsavel">Sem dados</div>
+            </div>
+          </div>
+          <div class="card chart-card">
+            <div class="card-title">Ligou (Sim vs Não)</div>
+            <div class="chart-wrap">
+              <canvas id="chartLigou"></canvas>
+              <div class="empty" data-empty-for="chartLigou">Sem dados</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="table-section">
+          <div class="card table-card">
+            <div class="table-header">
+              <div class="card-title">Leads</div>
+              <div class="table-controls">
+                <select id="statusFilter" class="input">
+                  <option value="TODOS">Status (Todos)</option>
+                </select>
+                <select id="responsavelFilter" class="input">
+                  <option value="TODOS">Responsável (Todos)</option>
+                </select>
+                <input id="tableSearch" class="input search-big" placeholder="Buscar por nome" />
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table id="summaryTable">
+                <thead>
+                  <tr>
+                    <th data-key="status">Status</th>
+                    <th data-key="responsavel">Responsável</th>
+                    <th data-key="nome">Nome</th>
+                    <th data-key="telefone">Telefone</th>
+                    <th data-key="ligou">Ligou</th>
+                    <th data-key="observacao">Observação</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+              <div class="table-empty">Sem dados para o filtro atual</div>
+            </div>
+            <div class="table-footer">
+              <div class="page-info" id="pageInfo">Página 1 de 1 · 0 resultados</div>
+              <div class="pagination">
+                <button class="page-btn" id="prevPage" type="button">Anterior</button>
+                <button class="page-btn" id="nextPage" type="button">Próximo</button>
+                <div class="page-size">
+                  <span>Itens</span>
+                  <select id="pageSize" class="input">
+                    <option value="10">10</option>
+                    <option value="20" selected>20</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      
+        </section>
+
+        <section class="screen" data-screen="eventos" hidden>
+          <section class="toolbar">
+            <button class="back-btn" type="button" data-back="overview" aria-label="Voltar para Overview">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Voltar
+            </button>
+            <div class="title">
+              <div class="title-main">Eventos</div>
+              <div class="title-sub">Resumo do evento</div>
+            </div>
+          </section>
+
+          <section class="kpis">
+            <div class="card kpi" data-kpi="totalLeads" data-format="number">
+              <div class="kpi-label">Total de Leads</div>
+              <div class="kpi-value">&mdash;</div>
+            </div>
+            <div class="card kpi kpi-highlight" data-kpi="confirmado" data-format="number">
+              <div class="kpi-label">Lead Confirmado</div>
+              <div class="kpi-value">&mdash;</div>
+            </div>
+            <div class="card kpi" data-kpi="analisando" data-format="number">
+              <div class="kpi-label">Analisando</div>
+              <div class="kpi-value">&mdash;</div>
+            </div>
+            <div class="card kpi" data-kpi="naoAtendeu" data-format="number">
+              <div class="kpi-label">Não Atendeu</div>
+              <div class="kpi-value">&mdash;</div>
+            </div>
+            <div class="card kpi" data-kpi="naoVai" data-format="number">
+              <div class="kpi-label">Não Vai no Evento</div>
+              <div class="kpi-value">&mdash;</div>
+            </div>
+            <div class="card kpi" data-kpi="ligouSim" data-format="number">
+              <div class="kpi-label">Ligou (Sim)</div>
+              <div class="kpi-value">&mdash;</div>
+            </div>
+            <div class="card kpi" data-kpi="ligouNao" data-format="number">
+              <div class="kpi-label">Não Ligou</div>
+              <div class="kpi-value">&mdash;</div>
+            </div>
+            <div class="card kpi" data-kpi="convidados" data-format="number">
+              <div class="kpi-label">Convidados</div>
+              <div class="kpi-value">&mdash;</div>
+            </div>
+          </section>
+
+          <section class="table-section">
+            <div class="card table-card">
+              <div class="table-header">
+                <div class="card-title">Evento</div>
+              </div>
+              <div class="table-wrap">
+                <table id="eventosTable">
+                  <thead>
+                    <tr>
+                      <th>Evento</th>
+                      <th>Data</th>
+                      <th>Total Leads</th>
+                      <th>Confirmado</th>
+                      <th>Analisando</th>
+                      <th>Não Atendeu</th>
+                      <th>Não Vai</th>
+                      <th>Ligou (Sim)</th>
+                      <th>Não Ligou</th>
+                      <th>Convidados</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+                <div class="table-empty">Sem dados</div>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <section class="screen" data-screen="pagamentos" hidden>
+          <section class="toolbar">
+            <button class="back-btn" type="button" data-back="overview" aria-label="Voltar para Overview">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Voltar
+            </button>
+            <div class="title">
+              <div class="title-main">Pagamentos</div>
+              <div class="title-sub">Leads confirmados</div>
+            </div>
+          </section>
+
+          <section class="kpis">
+            <div class="card kpi kpi-highlight" data-kpi="totalReceber" data-format="currency">
+              <div class="kpi-label">Total a Receber</div>
+              <div class="kpi-value">&mdash;</div>
+            </div>
+            <div class="card kpi kpi-highlight" data-kpi="totalConfirmados" data-format="number">
+              <div class="kpi-label">Confirmados</div>
+              <div class="kpi-value">&mdash;</div>
+            </div>
+            <div class="card kpi kpi-highlight" data-kpi="totalKiwify" data-format="number">
+              <div class="kpi-label">Kiwify</div>
+              <div class="kpi-value">&mdash;</div>
+            </div>
+            <div class="card kpi kpi-highlight" data-kpi="totalNormal" data-format="number">
+              <div class="kpi-label">Padrão</div>
+              <div class="kpi-value">&mdash;</div>
+            </div>
+            <div class="card kpi kpi-highlight" data-kpi="ticketMedio" data-format="currency">
+              <div class="kpi-label">Ticket Médio</div>
+              <div class="kpi-value">&mdash;</div>
+            </div>
+          </section>
+
+          <section class="table-section">
+            <div class="card table-card">
+              <div class="table-header">
+                <div class="card-title">Pagamentos</div>
+                <div class="table-controls">
+                  <input id="pagamentosSearch" class="input search-big" placeholder="Buscar por nome" />
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table id="pagamentosTable">
+                  <thead>
+                    <tr>
+                      <th>Nome</th>
+                      <th>Responsável</th>
+                      <th>Status</th>
+                      <th>Observação</th>
+                      <th>Tipo</th>
+                      <th>Valor</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+                <div class="table-empty">Sem dados</div>
+              </div>
+            </div>
+          </section>
+        </section>
+</main>
+    </div>
+
+<script>
+  const DATA_SOURCE = {
+    sheetId: "1Cc19Y8oZSeazj2Hws2VeUH0XPacgqQSslux1puIvCdA",
+    sheetName: "Presencial 14/3",
+    eventName: "Treinamento Presencial",
+    eventDate: "14/03",
+    headerRow: 1,
+    cols: 6,
+  };
+
+  const state = {
+    charts: {},
+    table: [],
+    pagamentos: {},
+    sortKey: "nome",
+    sortDir: "asc",
+    pageSize: 20,
+    currentPage: 1,
+  };
+
+  function applyResponsiveClasses() {
+    const ua = navigator.userAgent || "";
+    const isMobileUA = /Mobi|Android|iPhone|iPad|iPod/i.test(ua);
+    const viewportWidth = window.visualViewport
+      ? window.visualViewport.width
+      : window.innerWidth;
+    const isSmall = viewportWidth <= 900;
+    const isCompact = viewportWidth <= 600;
+    document.body.classList.toggle("force-mobile", isMobileUA || isSmall);
+    document.body.classList.toggle("force-compact", isCompact);
+  }
+
+  function gvizCellValue(cell) {
+    if (!cell) return "";
+    if (typeof cell.f !== "undefined" && cell.f !== null) return cell.f;
+    if (typeof cell.v !== "undefined" && cell.v !== null) return cell.v;
+    return "";
+  }
+
+  function toText(value) {
+    if (value === null || typeof value === "undefined") return "";
+    return String(value).trim();
+  }
+
+  async function fetchLocalSheetRows() {
+    const base = "https://docs.google.com/spreadsheets/d";
+    const sheet = encodeURIComponent(DATA_SOURCE.sheetName || "");
+    const url = `${base}/${DATA_SOURCE.sheetId}/gviz/tq?tqx=out:json&sheet=${sheet}`;
+
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) {
+      throw new Error(`Falha ao carregar planilha: ${res.status}`);
+    }
+    const text = await res.text();
+    const jsonText = text.substring(text.indexOf("{"), text.lastIndexOf("}") + 1);
+    const json = JSON.parse(jsonText);
+    const rows = (json.table && json.table.rows) || [];
+    const startIndex = Math.max(0, (DATA_SOURCE.headerRow || 1) - 1);
+    const dataRows = rows.slice(startIndex);
+
+    return dataRows
+      .map((row) => row.c || [])
+      .map((cells) => {
+        const status = toText(gvizCellValue(cells[0]));
+        const responsavel = toText(gvizCellValue(cells[1]));
+        const nome = toText(gvizCellValue(cells[2]));
+        const telefone = toText(gvizCellValue(cells[3]));
+        const ligou = toText(gvizCellValue(cells[4]));
+        const observacao = toText(gvizCellValue(cells[5]));
+        if (!status && !responsavel && !nome && !telefone && !ligou && !observacao) {
+          return null;
+        }
+        return {
+          status,
+          responsavel,
+          nome,
+          telefone,
+          ligou,
+          observacao,
+        };
+      })
+      .filter(Boolean);
+  }
+
+  function buildEventosLocal(rows) {
+    const kpis = computeOverviewKpis(rows);
+    return {
+      event: {
+        nome: DATA_SOURCE.eventName,
+        data: DATA_SOURCE.eventDate,
+      },
+      kpis,
+      table: [
+        {
+          evento: DATA_SOURCE.eventName,
+          data: DATA_SOURCE.eventDate,
+          totalLeads: kpis.totalLeads,
+          confirmado: kpis.confirmado,
+          analisando: kpis.analisando,
+          naoAtendeu: kpis.naoAtendeu,
+          naoVai: kpis.naoVai,
+          ligouSim: kpis.ligouSim,
+          ligouNao: kpis.ligouNao,
+          convidados: kpis.convidados,
+        },
+      ],
+    };
+  }
+
+  function buildPagamentosLocal(rows) {
+    const pagamentos = [];
+    rows.forEach((row) => {
+      const status = normalizeText(row.status || "");
+      if (status !== "LEAD CONFIRMADO") return;
+      const valor = calcValorFromObs(row.observacao);
+      const isKiwify = Number(valor) === 87;
+      pagamentos.push({
+        nome: row.nome,
+        responsavel: row.responsavel,
+        status: row.status,
+        observacao: row.observacao,
+        valor,
+        tipo: isKiwify ? "Kiwify" : "Padrao",
+      });
+    });
+    return { table: pagamentos };
+  }
+
+  async function fetchLocalData() {
+    try {
+      clearLoadError();
+      const rows = await fetchLocalSheetRows();
+      const kpis = computeOverviewKpis(rows);
+      const charts = computeOverviewCharts(rows);
+      renderKPIs(
+        kpis || {},
+        document.querySelector('.screen[data-screen="overview"]')
+      );
+      renderCharts(charts || {});
+      state.table = rows;
+      buildTableFilters(state.table);
+      renderTable();
+      renderEventos(buildEventosLocal(rows));
+      state.pagamentos = buildPagamentosLocal(rows);
+      renderPagamentos(state.pagamentos);
+    } catch (err) {
+      console.error("Erro local:", err);
+      showLoadError(
+        "Nao foi possivel carregar a planilha. Verifique se ela esta publicada."
+      );
+    }
+  }
+
+  if (window.Chart) {
+    Chart.defaults.color = "#aab2bf";
+    Chart.defaults.font.family = "\"Manrope\", system-ui, sans-serif";
+    Chart.defaults.animation.duration = 900;
+    Chart.defaults.animation.easing = "easeOutCubic";
+    Chart.defaults.elements.bar.borderRadius = 10;
+    Chart.defaults.elements.bar.borderSkipped = false;
+  }
+
+  const isAppsScript = !!(window.google && google.script && google.script.run);
+  const sheetMeta = { lastUpdated: 0, lastRow: 0 };
+  let pollTimer = null;
+
+  function setMeta(meta) {
+    if (!meta) return;
+    sheetMeta.lastUpdated = meta.lastUpdated || 0;
+    sheetMeta.lastRow = meta.lastRow || 0;
+    hideBadge();
+    clearLoadError();
+  }
+
+  function showBadge(count) {
+    const badge = document.getElementById("notifyBadge");
+    if (!badge) return;
+    const value = Math.max(1, count || 1);
+    badge.textContent = value > 99 ? "99+" : String(value);
+    badge.classList.add("show");
+  }
+
+  function hideBadge() {
+    const badge = document.getElementById("notifyBadge");
+    if (!badge) return;
+    badge.classList.remove("show");
+    badge.textContent = "";
+  }
+
+  function showLoadError(message) {
+    const el = document.getElementById("loadError");
+    if (!el) return;
+    el.textContent = message || "Erro ao carregar dados.";
+    el.classList.add("show");
+  }
+
+  function clearLoadError() {
+    const el = document.getElementById("loadError");
+    if (!el) return;
+    el.classList.remove("show");
+    el.textContent = "";
+  }
+
+  function formatErrorMessage(err) {
+    if (!err) return "Erro ao carregar dados.";
+    if (typeof err === "string") return err;
+    if (err.message) return err.message;
+    return JSON.stringify(err);
+  }
+
+  function checkUpdates() {
+    if (!isAppsScript) return;
+    google.script.run
+      .withSuccessHandler((meta) => {
+        if (!meta) return;
+        if (sheetMeta.lastUpdated && meta.lastUpdated > sheetMeta.lastUpdated) {
+          const delta = Math.max(0, (meta.lastRow || 0) - (sheetMeta.lastRow || 0));
+          showBadge(delta || 1);
+        }
+      })
+      .withFailureHandler((err) => {
+        console.error("Erro getSheetMeta:", err);
+      })
+      .getSheetMeta();
+  }
+
+  function startPolling() {
+    if (!isAppsScript || pollTimer) return;
+    pollTimer = setInterval(checkUpdates, 60000);
+  }
+
+  
+  const screenState = {
+    overviewLoaded: false,
+    eventosLoaded: false,
+    pagamentosLoaded: false,
+  };
+
+  function setActiveScreen(screen) {
+    document.querySelectorAll('.screen').forEach((el) => {
+      el.hidden = el.dataset.screen !== screen;
+    });
+    document.querySelectorAll('.nav-item').forEach((item) => {
+      const isActive = item.dataset.screen === screen;
+      item.classList.toggle('active', isActive);
+    });
+
+    if (screen === 'overview' && !screenState.overviewLoaded) {
+      fetchOverview();
+    }
+    if (screen === 'eventos' && !screenState.eventosLoaded) {
+      fetchEventos();
+    }
+    if (screen === 'pagamentos' && !screenState.pagamentosLoaded) {
+      fetchPagamentos();
+    }
+  }
+
+  function getActiveScreen() {
+    const active = document.querySelector('.nav-item.active');
+    return active ? active.dataset.screen : 'overview';
+  }
+
+  function fetchOverview() {
+    if (!isAppsScript) return;
+    clearLoadError();
+    google.script.run
+      .withSuccessHandler((data) => {
+        screenState.overviewLoaded = true;
+        setMeta(data.meta);
+        startPolling();
+        const rows = data.table || [];
+        const kpis = hasKpiValues(data.kpis) ? data.kpis : computeOverviewKpis(rows);
+        const charts = hasChartValues(data.charts) ? data.charts : computeOverviewCharts(rows);
+        renderKPIs(
+          kpis || {},
+          document.querySelector('.screen[data-screen="overview"]')
+        );
+        renderCharts(charts || {});
+        state.table = rows;
+        buildTableFilters(state.table);
+        renderTable();
+      })
+      .withFailureHandler((err) => {
+        console.error("Erro getOverviewData:", err);
+        showLoadError(formatErrorMessage(err));
+      })
+      .getOverviewData();
+  }
+
+  function fetchEventos() {
+    if (!isAppsScript) return;
+    clearLoadError();
+    google.script.run
+      .withSuccessHandler((data) => {
+        screenState.eventosLoaded = true;
+        setMeta(data.meta);
+        startPolling();
+        renderEventos(data || {});
+      })
+      .withFailureHandler((err) => {
+        console.error("Erro getEventosData:", err);
+        showLoadError(formatErrorMessage(err));
+      })
+      .getEventosData();
+  }
+
+  function fetchPagamentos() {
+    if (!isAppsScript) return;
+    clearLoadError();
+    google.script.run
+      .withSuccessHandler((data) => {
+        screenState.pagamentosLoaded = true;
+        setMeta(data.meta);
+        startPolling();
+        state.pagamentos = data || {};
+        renderPagamentos(state.pagamentos);
+      })
+      .withFailureHandler((err) => {
+        console.error("Erro getPagamentosData:", err);
+        showLoadError(formatErrorMessage(err));
+      })
+      .getPagamentosData();
+  }
+
+  function renderOverviewKPIs(kpis) {
+    renderKPIs(kpis, document.querySelector('.screen[data-screen="overview"]'));
+  }
+
+  function renderEventos(data) {
+    const scope = document.querySelector('.screen[data-screen="eventos"]');
+    if (!scope) return;
+    renderKPIs(data.kpis || {}, scope);
+
+    const tbody = document.querySelector('#eventosTable tbody');
+    const emptyEl = document.querySelector(
+      '.screen[data-screen="eventos"] .table-empty'
+    );
+    tbody.innerHTML = '';
+    const rows = data.table || [];
+    if (!rows.length) {
+      emptyEl.classList.add('show');
+      return;
+    }
+    emptyEl.classList.remove('show');
+
+    rows.forEach((row) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${row.evento || ''}</td>
+        <td>${row.data || ''}</td>
+        <td>${formatNumber(row.totalLeads)}</td>
+        <td>${formatNumber(row.confirmado)}</td>
+        <td>${formatNumber(row.analisando)}</td>
+        <td>${formatNumber(row.naoAtendeu)}</td>
+        <td>${formatNumber(row.naoVai)}</td>
+        <td>${formatNumber(row.ligouSim)}</td>
+        <td>${formatNumber(row.ligouNao)}</td>
+        <td>${formatNumber(row.convidados)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderPagamentos(data) {
+    const scope = document.querySelector('.screen[data-screen="pagamentos"]');
+    if (!scope) return;
+    const rows = data.table || [];
+    const computedKpis = computePagamentosKpis(rows);
+    const kpis = hasKpiValues(data.kpis) ? data.kpis : computedKpis;
+    renderKPIs(kpis || {}, scope);
+
+    const tbody = document.querySelector('#pagamentosTable tbody');
+    const emptyEl = document.querySelector(
+      '.screen[data-screen="pagamentos"] .table-empty'
+    );
+    const q = (document.getElementById('pagamentosSearch').value || '').toLowerCase();
+
+    let filteredRows = rows;
+    if (q) {
+      filteredRows = filteredRows.filter((row) =>
+        String(row.nome || '').toLowerCase().includes(q)
+      );
+    }
+
+    tbody.innerHTML = '';
+    if (!filteredRows.length) {
+      emptyEl.classList.add('show');
+      return;
+    }
+    emptyEl.classList.remove('show');
+
+    filteredRows.forEach((row) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${row.nome || ''}</td>
+        <td>${row.responsavel || ''}</td>
+        <td>${row.status || ''}</td>
+        <td>${row.observacao || ''}</td>
+        <td>${row.tipo || ''}</td>
+        <td>${formatCurrency(row.valor)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function computeOverviewKpis(rows) {
+    let confirmado = 0;
+    let analisando = 0;
+    let naoAtendeu = 0;
+    let naoVai = 0;
+    let ligouSim = 0;
+    let saldo = 0;
+    let convidados = 0;
+
+    rows.forEach((row) => {
+      const status = normalizeText(row.status || "");
+      if (status === "LEAD CONFIRMADO") {
+        confirmado += 1;
+        saldo += calcValorFromObs(row.observacao);
+      }
+      if (status === "ANALISANDO") analisando += 1;
+      if (status === "NAO ATENDEU") naoAtendeu += 1;
+      if (status === "NAO VAI NO EVENTO") naoVai += 1;
+
+      convidados += extractGuestsFromObs(row.observacao);
+
+      const ligou = normalizeText(row.ligou || "");
+      if (ligou === "SIM" || ligou === "S") ligouSim += 1;
+    });
+
+    const totalLeads = rows.length;
+    const ligouNao = totalLeads - ligouSim;
+
+    return {
+      totalLeads,
+      confirmado,
+      analisando,
+      naoAtendeu,
+      naoVai,
+      ligouSim,
+      ligouNao,
+      saldo,
+      convidados,
+    };
+  }
+
+  function computeOverviewCharts(rows) {
+    const statusCounts = {};
+    const respCounts = {};
+    let ligouSim = 0;
+    let ligouNao = 0;
+
+    rows.forEach((row) => {
+      const statusLabel = row.status || "Sem status";
+      statusCounts[statusLabel] = (statusCounts[statusLabel] || 0) + 1;
+      const respLabel = row.responsavel || "Sem responsavel";
+      respCounts[respLabel] = (respCounts[respLabel] || 0) + 1;
+
+      const ligou = normalizeText(row.ligou || "");
+      if (ligou === "SIM" || ligou === "S") ligouSim += 1;
+      else ligouNao += 1;
+    });
+
+    return {
+      statusDistribution: toDistribution(statusCounts, "status"),
+      responsavelDistribution: toDistribution(respCounts, "responsavel"),
+      ligouSplit: { sim: ligouSim, nao: ligouNao },
+    };
+  }
+
+  function computePagamentosKpis(rows) {
+    let totalReceber = 0;
+    let totalConfirmados = 0;
+    let totalKiwify = 0;
+    let totalNormal = 0;
+
+    rows.forEach((row) => {
+      const valor = Number(row.valor || 0);
+      if (Number.isNaN(valor)) return;
+      totalConfirmados += 1;
+      totalReceber += valor;
+      const tipo = String(row.tipo || '').toLowerCase();
+      if (tipo.includes('kiwify')) {
+        totalKiwify += 1;
+      } else {
+        totalNormal += 1;
+      }
+    });
+
+    const ticketMedio =
+      totalConfirmados > 0 ? totalReceber / totalConfirmados : 0;
+
+    return {
+      totalReceber,
+      totalConfirmados,
+      totalKiwify,
+      totalNormal,
+      ticketMedio,
+    };
+  }
+
+  function hasKpiValues(kpis) {
+    if (!kpis || typeof kpis !== 'object') return false;
+    return Object.values(kpis).some(
+      (value) => value !== null && typeof value !== 'undefined'
+    );
+  }
+
+  function hasChartValues(charts) {
+    if (!charts || typeof charts !== "object") return false;
+    const status = charts.statusDistribution || [];
+    const resp = charts.responsavelDistribution || [];
+    return status.length > 0 || resp.length > 0;
+  }
+
+  function toDistribution(counts, keyName) {
+    return Object.keys(counts)
+      .map((key) => ({ [keyName]: key, count: counts[key] }))
+      .sort((a, b) => b.count - a.count);
+  }
+
+  function normalizeText(value) {
+    return String(value || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim()
+      .toUpperCase();
+  }
+
+  function calcValorFromObs(observacao) {
+    const key = normalizeText(observacao);
+    return key.includes("KIWIFY") ? 87 : 97;
+  }
+
+  function extractGuestsFromObs(observacao) {
+    const raw = String(observacao || "");
+    if (!raw.trim()) return 0;
+    const key = normalizeText(raw);
+    const match = key.match(/(\\d+)\\s*(PARTICIPACAO|CONVIDAD)/);
+    if (match) return parseInt(match[1], 10) || 0;
+    if (key.includes("CONVIDADO") || key.includes("PARTICIPACAO")) return 1;
+    return 0;
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    applyResponsiveClasses();
+    document.getElementById("tableSearch").addEventListener("input", () => {
+      state.currentPage = 1;
+      renderTable();
+    });
+    document.getElementById("statusFilter").addEventListener("change", () => {
+      state.currentPage = 1;
+      renderTable();
+    });
+    document
+      .getElementById("responsavelFilter")
+      .addEventListener("change", () => {
+        state.currentPage = 1;
+        renderTable();
+      });
+    document
+      .getElementById("pagamentosSearch")
+      .addEventListener("input", () => renderPagamentos(state.pagamentos || {}));
+
+    document.querySelectorAll("#summaryTable th").forEach((th) => {
+      th.addEventListener("click", () => {
+        const key = th.dataset.key;
+        if (state.sortKey === key) {
+          state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+        } else {
+          state.sortKey = key;
+          state.sortDir = "asc";
+        }
+        state.currentPage = 1;
+        renderTable();
+      });
+    });
+
+    document.querySelectorAll('.nav-item[data-screen]').forEach((item) => {
+      item.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        setActiveScreen(item.dataset.screen);
+        if (window.innerWidth <= 900) {
+          document.body.classList.remove("nav-open");
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-back]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setActiveScreen('overview');
+        document.body.classList.remove("nav-open");
+      });
+    });
+
+    const navToggle = document.getElementById("navToggle");
+    const navOverlay = document.getElementById("navOverlay");
+    if (navToggle) {
+      navToggle.addEventListener("click", () => {
+        document.body.classList.toggle("nav-open");
+      });
+    }
+    if (navOverlay) {
+      navOverlay.addEventListener("click", () => {
+        document.body.classList.remove("nav-open");
+      });
+    }
+
+    const refreshBtn = document.getElementById("refreshBtn");
+    if (refreshBtn) {
+      refreshBtn.addEventListener("click", () => {
+        hideBadge();
+        if (isAppsScript) {
+          screenState.overviewLoaded = false;
+          screenState.eventosLoaded = false;
+          screenState.pagamentosLoaded = false;
+          setActiveScreen(getActiveScreen());
+        } else {
+          fetchLocalData();
+        }
+      });
+    }
+
+    const prevBtn = document.getElementById("prevPage");
+    const nextBtn = document.getElementById("nextPage");
+    if (prevBtn) {
+      prevBtn.addEventListener("click", () => {
+        state.currentPage = Math.max(1, state.currentPage - 1);
+        renderTable();
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        state.currentPage += 1;
+        renderTable();
+      });
+    }
+
+    const pageSizeSelect = document.getElementById("pageSize");
+    if (pageSizeSelect) {
+      state.pageSize = Number(pageSizeSelect.value) || state.pageSize;
+      pageSizeSelect.addEventListener("change", () => {
+        state.pageSize = Number(pageSizeSelect.value) || state.pageSize;
+        state.currentPage = 1;
+        renderTable();
+      });
+    }
+
+    if (isAppsScript) {
+      setActiveScreen("overview");
+    } else {
+      fetchLocalData().finally(() => {
+        screenState.overviewLoaded = true;
+        screenState.eventosLoaded = true;
+        screenState.pagamentosLoaded = true;
+        console.info("Modo local: dados carregados da planilha via HTTP.");
+        setActiveScreen("overview");
+      });
+    }
+  });
+
+  window.addEventListener("resize", applyResponsiveClasses);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", applyResponsiveClasses);
+  }
+
+  function buildTableFilters(rows) {
+    const statusSelect = document.getElementById("statusFilter");
+    const responsavelSelect = document.getElementById("responsavelFilter");
+    const currentStatus = statusSelect.value || "TODOS";
+    const currentResp = responsavelSelect.value || "TODOS";
+
+    const statusSet = new Set();
+    const respSet = new Set();
+    rows.forEach((row) => {
+      if (row.status) statusSet.add(row.status);
+      if (row.responsavel) respSet.add(row.responsavel);
+    });
+
+    fillSelect(statusSelect, Array.from(statusSet).sort(), "Status (Todos)");
+    fillSelect(
+      responsavelSelect,
+      Array.from(respSet).sort(),
+      "Responsável (Todos)"
+    );
+
+    statusSelect.value = statusSet.has(currentStatus) ? currentStatus : "TODOS";
+    responsavelSelect.value = respSet.has(currentResp) ? currentResp : "TODOS";
+  }
+
+  function fillSelect(select, values, allLabel) {
+    select.innerHTML = "";
+    const optAll = document.createElement("option");
+    optAll.value = "TODOS";
+    optAll.textContent = allLabel;
+    select.appendChild(optAll);
+
+    values.forEach((value) => {
+      const opt = document.createElement("option");
+      opt.value = value;
+      opt.textContent = value;
+      select.appendChild(opt);
+    });
+  }
+
+  function renderKPIs(kpis, root) {
+    const scope = root || document;
+    const cards = scope.querySelectorAll(".kpi");
+    if (!cards.length) return;
+    cards.forEach((card) => {
+      const key = card.dataset.kpi;
+      const format = card.dataset.format;
+      const value = kpis[key];
+      const el = card.querySelector(".kpi-value");
+
+      if (value === null || typeof value === "undefined" || Number.isNaN(value)) {
+        el.textContent = "\u2014";
+        el.classList.remove("positive");
+        return;
+      }
+
+      if (format === "number") el.textContent = formatNumber(value);
+      if (format === "currency") el.textContent = formatCurrency(value);
+      if (format === "percent") el.textContent = formatPercent(value);
+
+      el.classList.toggle("positive", value > 0);
+    });
+  }
+
+  function renderCharts(charts) {
+    renderStatusChart(charts.statusDistribution || []);
+    renderResponsavelChart(charts.responsavelDistribution || []);
+    renderLigouChart(charts.ligouSplit || { sim: 0, nao: 0 });
+  }
+
+  function cssVar(name, fallback) {
+    const value = getComputedStyle(document.documentElement)
+      .getPropertyValue(name)
+      .trim();
+    return value || fallback;
+  }
+
+  function gradientVertical(chart, from, to) {
+    if (!chart || !chart.chartArea) return from;
+    const { ctx, chartArea } = chart;
+    const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+    gradient.addColorStop(0, from);
+    gradient.addColorStop(1, to);
+    return gradient;
+  }
+
+  function gradientHorizontal(chart, from, to) {
+    if (!chart || !chart.chartArea) return from;
+    const { ctx, chartArea } = chart;
+    const gradient = ctx.createLinearGradient(chartArea.left, 0, chartArea.right, 0);
+    gradient.addColorStop(0, from);
+    gradient.addColorStop(1, to);
+    return gradient;
+  }
+
+  function gradientRadial(chart, inner, outer) {
+    if (!chart || !chart.chartArea) return outer;
+    const { ctx, chartArea } = chart;
+    const centerX = (chartArea.left + chartArea.right) / 2;
+    const centerY = (chartArea.top + chartArea.bottom) / 2;
+    const radius = Math.min(chartArea.width, chartArea.height) / 2;
+    const gradient = ctx.createRadialGradient(
+      centerX,
+      centerY,
+      radius * 0.2,
+      centerX,
+      centerY,
+      radius
+    );
+    gradient.addColorStop(0, inner);
+    gradient.addColorStop(1, outer);
+    return gradient;
+  }
+
+  const centerTextPlugin = {
+    id: "centerText",
+    afterDraw(chart) {
+      if (chart.config.type !== "doughnut") return;
+      const meta = chart.getDatasetMeta(0);
+      if (!meta || !meta.data || !meta.data.length) return;
+
+      const total = chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+      const options = (chart.options.plugins && chart.options.plugins.centerText) || {};
+      const label = options.label || "Leads";
+      const value = typeof options.value !== "undefined" ? options.value : total;
+      const { ctx, chartArea } = chart;
+      const centerX = (chartArea.left + chartArea.right) / 2;
+      const centerY = (chartArea.top + chartArea.bottom) / 2;
+
+      ctx.save();
+      ctx.fillStyle = "#f4f6fb";
+      ctx.font = "600 20px \"Space Grotesk\", sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(String(value), centerX, centerY - 4);
+      ctx.fillStyle = "#9aa3b2";
+      ctx.font = "12px \"Manrope\", sans-serif";
+      ctx.fillText(label, centerX, centerY + 16);
+      ctx.restore();
+    },
+  };
+
+  const glowPlugin = {
+    id: "glow",
+    beforeDatasetDraw(chart, _args, options) {
+      if (!options || !options.color) return;
+      const { ctx } = chart;
+      ctx.save();
+      ctx.shadowColor = options.color;
+      ctx.shadowBlur = options.blur || 18;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 0;
+    },
+    afterDatasetDraw(chart, _args, options) {
+      if (!options || !options.color) return;
+      chart.ctx.restore();
+    },
+  };
+
+  if (window.Chart && !Chart.registry.plugins.get("centerText")) {
+    Chart.register(centerTextPlugin);
+  }
+  if (window.Chart && !Chart.registry.plugins.get("glow")) {
+    Chart.register(glowPlugin);
+  }
+
+  function renderStatusChart(data) {
+    const ctx = document.getElementById("chartStatus").getContext("2d");
+    toggleEmpty("chartStatus", data.length === 0);
+
+    if (state.charts.status) state.charts.status.destroy();
+
+    const accentStrong = cssVar("--accent-strong", "rgba(203, 183, 255, 0.95)");
+    const accentSoft = cssVar("--accent-soft", "rgba(203, 183, 255, 0.18)");
+    const accent = cssVar("--accent", "#cbb7ff");
+
+    state.charts.status = new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: data.map((d) => d.status),
+        datasets: [
+          {
+            label: "Leads",
+            data: data.map((d) => d.count),
+            backgroundColor: (context) =>
+              gradientVertical(
+                context.chart,
+                accentStrong,
+                accentSoft
+              ),
+            borderColor: accent,
+            borderWidth: 1,
+            hoverBackgroundColor: accentStrong,
+            borderRadius: 10,
+            borderSkipped: false,
+            maxBarThickness: 46,
+            barPercentage: 0.72,
+            categoryPercentage: 0.72,
+          },
+        ],
+      },
+      options: chartOptions({
+        horizontal: false,
+        glowColor: "rgba(203, 183, 255, 0.35)",
+      }),
+    });
+  }
+
+  function renderResponsavelChart(data) {
+    const ctx = document.getElementById("chartResponsavel").getContext("2d");
+    toggleEmpty("chartResponsavel", data.length === 0);
+
+    if (state.charts.responsavel) state.charts.responsavel.destroy();
+
+    const accent = "rgba(203, 183, 255, 0.55)";
+    const accentSoft = "rgba(203, 183, 255, 0.08)";
+    const accentBorder = "rgba(203, 183, 255, 0.35)";
+
+    state.charts.responsavel = new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: data.map((d) => d.responsavel),
+        datasets: [
+          {
+            label: "Leads",
+            data: data.map((d) => d.count),
+            backgroundColor: (context) =>
+              gradientHorizontal(
+                context.chart,
+                accent,
+                accentSoft
+              ),
+            borderColor: accentBorder,
+            borderWidth: 1,
+            hoverBackgroundColor: "rgba(203, 183, 255, 0.75)",
+            borderRadius: 10,
+            borderSkipped: false,
+            maxBarThickness: 40,
+            barPercentage: 0.7,
+            categoryPercentage: 0.7,
+          },
+        ],
+      },
+      options: chartOptions({
+        horizontal: true,
+        glowColor: "rgba(203, 183, 255, 0.18)",
+      }),
+    });
+  }
+
+  function renderLigouChart(split) {
+    const ctx = document.getElementById("chartLigou").getContext("2d");
+    const total = (split.sim || 0) + (split.nao || 0);
+    toggleEmpty("chartLigou", total === 0);
+
+    if (state.charts.ligou) state.charts.ligou.destroy();
+
+    const accent = cssVar("--accent", "#cbb7ff");
+    const accentSoft = cssVar("--accent-soft", "rgba(203, 183, 255, 0.2)");
+    const percentSim = total > 0 ? Math.round((split.sim / total) * 100) : 0;
+
+    state.charts.ligou = new Chart(ctx, {
+      type: "doughnut",
+      data: {
+        labels: ["Sim", "Não"],
+        datasets: [
+          {
+            data: [split.sim || 0, split.nao || 0],
+            backgroundColor: [
+              "rgba(203, 183, 255, 0.7)",
+              "rgba(143, 121, 201, 0.45)",
+            ],
+            borderWidth: 0,
+            borderColor: "transparent",
+            borderRadius: 6,
+            spacing: 1,
+            hoverOffset: 6,
+          },
+        ],
+      },
+      options: {
+        plugins: {
+          legend: {
+            position: "bottom",
+            labels: {
+              color: "#c9d1d9",
+              usePointStyle: true,
+              pointStyle: "circle",
+              boxWidth: 8,
+              padding: 16,
+            },
+          },
+          tooltip: {
+            backgroundColor: "#0f131a",
+            borderColor: accent,
+            borderWidth: 1,
+            titleColor: "#f4f6fb",
+            bodyColor: "#cfd6e4",
+            padding: 12,
+          },
+          glow: {
+            color: accentSoft,
+            blur: 20,
+          },
+          centerText: {
+            label: "Ligou",
+            value: `${percentSim}%`,
+          },
+        },
+        cutout: "74%",
+        animation: {
+          duration: 900,
+          easing: "easeOutQuart",
+        },
+      },
+    });
+  }
+
+  function renderTable() {
+    const tbody = document.querySelector("#summaryTable tbody");
+    const emptyEl = document.querySelector(".table-empty");
+    const q = (document.getElementById("tableSearch").value || "").toLowerCase();
+    const statusFilter = document.getElementById("statusFilter").value || "TODOS";
+    const responsavelFilter =
+      document.getElementById("responsavelFilter").value || "TODOS";
+    const pageInfo = document.getElementById("pageInfo");
+    const prevBtn = document.getElementById("prevPage");
+    const nextBtn = document.getElementById("nextPage");
+
+    let data = [...state.table];
+    if (statusFilter !== "TODOS") {
+      data = data.filter((row) => (row.status || "") === statusFilter);
+    }
+    if (responsavelFilter !== "TODOS") {
+      data = data.filter(
+        (row) => (row.responsavel || "") === responsavelFilter
+      );
+    }
+    if (q) {
+      data = data.filter((row) =>
+        String(row.nome || "").toLowerCase().includes(q)
+      );
+    }
+
+    data.sort((a, b) => compareRow(a, b, state.sortKey, state.sortDir));
+
+    const total = data.length;
+    const pageSize = Math.max(1, Number(state.pageSize) || 20);
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    state.currentPage = Math.min(Math.max(1, state.currentPage), totalPages);
+
+    tbody.innerHTML = "";
+    if (total === 0) {
+      emptyEl.classList.add("show");
+      if (pageInfo) pageInfo.textContent = "0 resultados";
+      if (prevBtn) prevBtn.disabled = true;
+      if (nextBtn) nextBtn.disabled = true;
+      return;
+    }
+    emptyEl.classList.remove("show");
+
+    if (pageInfo) {
+      pageInfo.textContent = `Página ${state.currentPage} de ${totalPages} · ${total} resultados`;
+    }
+    if (prevBtn) prevBtn.disabled = state.currentPage <= 1;
+    if (nextBtn) nextBtn.disabled = state.currentPage >= totalPages;
+
+    const start = (state.currentPage - 1) * pageSize;
+    const pageRows = data.slice(start, start + pageSize);
+
+    pageRows.forEach((row) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${row.status || ""}</td>
+        <td>${row.responsavel || ""}</td>
+        <td>${row.nome || ""}</td>
+        <td>${row.telefone || ""}</td>
+        <td>${row.ligou || ""}</td>
+        <td>${row.observacao || ""}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function compareRow(a, b, key, dir) {
+    const factor = dir === "asc" ? 1 : -1;
+    const va = String(a[key] || "");
+    const vb = String(b[key] || "");
+    return (
+      va.localeCompare(vb, "pt-BR", { numeric: true, sensitivity: "base" }) *
+      factor
+    );
+  }
+
+  function chartOptions({ horizontal, glowColor } = {}) {
+    const accent = cssVar("--accent", "#cbb7ff");
+    return {
+      responsive: true,
+      maintainAspectRatio: false,
+      indexAxis: horizontal ? "y" : "x",
+      interaction: {
+        mode: "index",
+        intersect: false,
+      },
+      animation: {
+        duration: 900,
+        easing: "easeOutQuart",
+      },
+      layout: {
+        padding: { top: 8, right: 8, bottom: 4, left: 4 },
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: "#0f131a",
+          borderColor: accent,
+          borderWidth: 1,
+          titleColor: "#f4f6fb",
+          bodyColor: "#cfd6e4",
+          padding: 12,
+          callbacks: {
+            label: (ctx) => {
+              const v = ctx.parsed[horizontal ? "x" : "y"];
+              return formatNumber(v);
+            },
+          },
+        },
+        glow: glowColor
+          ? {
+              color: glowColor,
+              blur: 18,
+            }
+          : {},
+      },
+      elements: {
+        bar: {
+          borderSkipped: false,
+          borderRadius: 10,
+        },
+      },
+      scales: {
+        x: {
+          ticks: { color: "#9aa3af" },
+          grid: {
+            color: "rgba(255,255,255,0.05)",
+            drawBorder: false,
+            tickLength: 6,
+          },
+        },
+        y: {
+          ticks: {
+            color: "#9aa3af",
+            callback: (value) => formatNumber(value),
+          },
+          grid: {
+            color: "rgba(255,255,255,0.05)",
+            drawBorder: false,
+            tickLength: 6,
+          },
+        },
+      },
+    };
+  }
+
+  function toggleEmpty(canvasId, show) {
+    const el = document.querySelector(`[data-empty-for="${canvasId}"]`);
+    if (!el) return;
+    el.classList.toggle("show", show);
+  }
+
+  function formatCurrency(value) {
+    if (value === null || typeof value === "undefined") return "\u2014";
+    return new Intl.NumberFormat("pt-BR", {
+      style: "currency",
+      currency: "BRL",
+      maximumFractionDigits: 0,
+    }).format(value);
+  }
+
+  function formatNumber(value) {
+    if (value === null || typeof value === "undefined") return "\u2014";
+    return new Intl.NumberFormat("pt-BR").format(value);
+  }
+
+  function formatPercent(value) {
+    if (value === null || typeof value === "undefined") return "\u2014";
+    return `${value.toFixed(1)}%`;
+  }
+</script>
+
+  </body>
+</html>
